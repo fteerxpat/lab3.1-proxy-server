@@ -1,0 +1,21 @@
+# SSL configuration template
+# This file is intended to be used or copied to app.conf when SSL is ready
+
+# server {
+#     listen 443 ssl;
+#     server_name localhost;
+#
+#     ssl_certificate /etc/nginx/ssl/server.crt;
+#     ssl_certificate_key /etc/nginx/ssl/server.key;
+#
+#     ssl_protocols TLSv1.2 TLSv1.3;
+#     ssl_ciphers HIGH:!aNULL:!MD5;
+#
+#     # ... rest of configuration same as app.conf
+# }
+#
+# server {
+#     listen 80;
+#     server_name localhost;
+#     return 301 https://$host$request_uri;
+# }

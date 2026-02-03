@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment variables
+.env
+.env.*
+!frontend/.env
+!backend/.env
+
+# Build outputs
+/dist
+/build
+/frontend/dist
+/backend/dist
+/frontend/src-cordova
+/frontend/src-capacitor
+/frontend/src-electron
+/frontend/.quasar
+
+# Docker
+docker-compose.override.yml
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ide
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SSL Keys
+/nginx/ssl/*
+!/nginx/ssl/.gitkeep

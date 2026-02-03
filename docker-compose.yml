@@ -1,0 +1,65 @@
+version: '3.9'
+
+services:
+  # --- ส่วนที่เพิ่มเข้ามา (Frontend) ---
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    # ports: # เปิด port นี้ถ้าต้องการเข้า Frontend โดยไม่ผ่าน Nginx (เช่น http://localhost:9000)
+    #   - "9000:9000" 
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    networks:
+      - app-network
+    restart: unless-stopped
+    # คำสั่งรัน (ถ้าใน Dockerfile ไม่ได้ระบุไว้) หรือใช้สำหรับ Dev mode
+    # command: npm run dev 
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/ssl:/etc/nginx/ssl
+      # ⚠️ หมายเหตุ: ถ้าคุณรัน frontend แยกแล้ว บรรทัดข้างล่างนี้อาจไม่ต้องใช้ 
+      # เว้นแต่คุณจะ Build แล้วเอาไฟล์มาแปะให้ Nginx
+      - ./frontend/dist/spa:/usr/share/nginx/html
+    depends_on:
+      backend:
+        condition: service_healthy
+      # เพิ่ม frontend ใน depends_on ถ้าต้องการให้ nginx รอ
+      frontend:
+        condition: service_started 
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    # ports: # Removed external access, accessible only via network
+    #   - "3000:3000"
+    env_file:
+      - ./backend/.env
+    environment:
+      - PORT=3000
+    volumes:
+      - ./backend/logs:/app/logs
+    networks:
+      - app-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/task" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  app-network:
+    driver: bridge
